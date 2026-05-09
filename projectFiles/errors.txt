@@ -1,0 +1,20 @@
+Archive of error messages, what they mean, and how to solve them
+1.  Error: XMLHttpRequest failed: "Unable to connect to the Parse API"
+    Explanation: It can't connect to your moralis server ????????
+    Solution The fix is to log in to moralis and find said server, and restore it. Free servers are kept online for 7 days at a time. ???????????
+
+2. Error: Access to XMLHttpRequest at ____ from origin ____ has been blocked by CORS policy:
+   Explanation: Something wrong with the connection to the server
+   Solution: Make sure your paths in .env are connect. Previously there was a semicolon at the end of the path which broke everything
+
+3. Error: Failed to load resource: net::ERR_BLOCKED_BY_CLIENT
+   Explanation: You have an ablocker on 
+   Solution: Pause or disable your adblocker
+
+4.  Error: error: no pg_hba.conf entry for host "74.118.177.2", user "doadmin", database "defaultdb", no encryption
+    Explanation: You don't have ssl properly set through the client's connection string?
+    Solution: Download the ssl certificate from digital ocean (or where the db is hosted), and include ssl: { ca: fs.readFileSync(__dirname + '/ca-certificate.crt'),} in your pool
+
+5. Logic error: HTTP callback function invoked multiple times
+   Explanation: If you are using onreadystatechange, know that it runs multiple times until the resource is found
+   Solution: Http.readyState === 4 waits until the resource has been received

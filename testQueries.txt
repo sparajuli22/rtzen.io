@@ -1,0 +1,73 @@
+Select * From "userAccounts" WHERE "walletAddress"='eeb15fb6b8b5f76c48f9857e018eac75';
+/*SELECT * FROM "userAccounts"*/
+
+/////////////////////////////////////////////////////////////////////////////////
+//Put random data into userAccounts table
+
+insert into "userAccounts"(
+	"walletAddress", "creatorLink", "password", "dateCreated"
+)
+select
+	md5(random()::text),
+	md5(random()::text),
+	md5(random()::text),
+	CURRENT_DATE
+from generate_series(1,1) s(i)
+
+//Display all data in userAccounts
+--SELECT * FROM "userAccounts"
+
+//Removes all data from userAccounts ****USE WITH CAUTION****
+--DELETE FROM "userAccounts"
+
+/////////////////////////////////////////////////////////////////////////////////
+//Test for populating NFT Table given Account table has records
+INSERT INTO "NFT" (
+	"nftAddress", "ownerID", "dateCreated", "price", 
+	"artType", "Binding", "inBidStage"
+)
+VALUES 
+(
+	md5(random()::text),
+	(SELECT * FROM (SELECT "ID" FROM "userAccounts" ORDER BY random()::int) as DerivedTable FETCH FIRST ROW ONLY),
+	CURRENT_DATE,
+	random() * 10,
+	md5(random()::text),
+	random() > 0.5,
+	random() > 0.5
+);
+SELECT * FROM "NFT"
+DELETE FROM "NFT"
+
+/////////////////////////////////////////////////////////////////////////////////
+//Test for populating Favorites table given Account/NFT tables have records
+INSERT INTO "favourites" (
+	"walletID", "tokenID", "dateFavorited"
+)
+VALUES 
+(
+	(SELECT * FROM (SELECT "ID" FROM "userAccounts" ORDER BY random()::int) as DerivedTable FETCH FIRST ROW ONLY),
+	(SELECT * FROM (SELECT "ID" FROM "NFT" ORDER BY random()::int) as DerivedTable FETCH FIRST ROW ONLY),
+	CURRENT_DATE
+);
+SELECT * FROM "favourites"
+DELETE FROM "favourites"
+
+/////////////////////////////////////////////////////////////////////////////////
+//Test for populating transactions table given Account/NFT tables have records
+INSERT INTO "transactions" (
+	"sellerWalletID", "tokenID", "buyerWalletID", "dateOccured"
+)
+VALUES 
+(
+	(SELECT * FROM (SELECT "ID" FROM "userAccounts" ORDER BY random()::int) as DerivedTable FETCH FIRST ROW ONLY),
+	(SELECT * FROM (SELECT "ID" FROM "NFT" ORDER BY random()::int) as DerivedTable FETCH FIRST ROW ONLY),
+	(SELECT * FROM (SELECT "ID" FROM "userAccounts" ORDER BY random()::int) as DerivedTable FETCH FIRST ROW ONLY),
+	CURRENT_DATE
+);
+SELECT * FROM "transactions"
+DELETE FROM "transactions"
+
+/////////////////////////////////////////////////////////////////////////////////
+//Example for using multiple relevant fields for filtering NFT data
+SELECT * FROM "NFT" WHERE "price" < 1 AND "Binding" = True AND "inBidStage" = False AND "artType" = '?' AND "dateCreated" > current_date - interval '7 days'
